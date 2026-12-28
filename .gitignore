@@ -1,0 +1,16 @@
+*.zip
+.env
+.env.*
+*.key
+*.pem
+*.yaml
+*.yml
+*.conf
+.privacy-local-blocklist.txt
+dist/
+assets/audio/
+raw-img/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
