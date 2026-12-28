@@ -108,6 +108,15 @@ def build_jobs(bundle: dict) -> list:
         ('_cue:cloche_01', '_cues/cloche_01.mp3', '铛铛！开盖发光，今晚就吃这道啦！'),
         ('_cue:cloche_02', '_cues/cloche_02.mp3', '好香好香，就按这桌菜单开火吧！'),
         ('_cue:cloche_03', '_cues/cloche_03.mp3', '揭盖大吉，色香味俱全，开干开干！'),
+        ('_cue:merged_prep', '_cues/merged_prep.mp3', '先一起把前置洗切备齐，后面开火就顺溜啦！'),
+        ('_cue:asr_on', '_cues/asr_on.mp3', '语音控制开啦，直接喊口令就行！'),
+        ('_cue:timer_started', '_cues/timer_started.mp3', '计时开始喽，放心忙下一项吧！'),
+        ('_cue:no_timer', '_cues/no_timer.mp3', '这一步不用倒计时哦！'),
+        ('_cue:paused', '_cues/paused.mp3', '好哒，先不念啦！'),
+        ('_cue:all_done', '_cues/all_done.mp3', '整桌菜大功告成，趁热上桌吧！'),
+        ('_cue:last_step', '_cues/last_step.mp3', '已经是最后一步啦！'),
+        ('_cue:first_step', '_cues/first_step.mp3', '已经在第一步啦！'),
+        ('_cue:status_ok', '_cues/status_ok.mp3', '一切都在掌控中，看屏幕上的进度条就行！'),
     ):
         jobs.append({'key': k, 'rel': rel, 'text': txt})
     return jobs
