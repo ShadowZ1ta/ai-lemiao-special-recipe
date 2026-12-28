@@ -1,6 +1,6 @@
 # AI 了喵特级菜谱（`ai-lemiao-special-recipe`）
 
-> **丢给 AI 一个做菜视频，变出一整套颜值在线、能给客人点菜、能超市买菜排期、能免湿手语音跟做的多端中华菜谱网站。**
+> **甩给 AI 一个 B 站 / YouTube / 小红书做菜链接，自动识别收录、自动 AI 生图、自动配音，变出一整套颜值在线、能给客人点菜、能超市买菜排期、能免湿手语音跟做的多端中华菜谱网站。**
 
 这是一个**零后端、零框架依赖、完全独立**的 Agent Skill。把本仓库（或 Release 压缩包）交给任意 AI Agent（Antigravity / Claude Code / Codex / Cursor / Gemini CLI / Windsurf 等），即使对方**什么插件都没装**，读取 `SKILL.md` 后也能为你从零做出同一套效果，适配 **Android / iPhone / iPad / macOS / Windows** 多端。
 
@@ -29,6 +29,8 @@ flowchart LR
 
 | 模块 | 亮点 |
 | :--- | :--- |
+| **一键链接收录** | 贴 **B 站 / YouTube** 链接自动抓字幕/转写抽帧；遇**小红书 / 抖音**登录墙则诚实切为贴文字/截图秒收（不绕风控不伪造 Cookie） |
+| **三级自动生图** | **自带生图能力的 Agent**（如 Antigravity Nano Banana）直接自动出 `4:3` 成品图；无生图能力的 CLI Agent 可调随包 **豆包专业版 / Seedream API 脚本**；无 Key 则吐出即拷即用 Prompt |
 | **视觉气质** | 亮色「**宣纸鎏金**」/ 暗色「**黑漆描金**」双主题 + `9px` 几何回纹金带 + 竖排 2 字味型菜牌签 + 四角回纹避坑框 |
 | **开场仪式感** | **大号「特」字漆金双扇门**（桌面 `164px` / 手机 `128px`）+ 斜扫鎏金高光；仅首次进站播放，后退不卡黑屏 |
 | **可扩展排版** | 桌面 4 列 / 平板 3 列 / 手机 2 列紧凑菜牌墙，支持 **「卡片墙 \| 名录表」** 一键切换与 3D 翻面避坑卡 |
@@ -67,7 +69,17 @@ git clone https://github.com/ShadowZ1ta/ai-lemiao-special-recipe.git
 完成后请跑桌面 1440、平板 768、手机 390 的亮/暗双色检查，确保零横向溢出。
 ```
 
-**后续新增一道菜：**
+**贴一个链接一键收录新菜（日常最常用）：**
+```text
+按「AI了喵特级菜谱」规范，帮我把下面这个链接里的菜谱收录到我的个人菜谱里：
+[粘贴 B 站 BV 号或链接 / YouTube 链接 / 小红书文字或截图]
+
+请自动解析配料、火候分段、带时长步骤和 ≥3 条避坑点，
+然后自动调用生图能力生成统一风格的 4:3 成品图（若无内置生图请用豆包专业版脚本或给我现成 Prompt），
+再重新构建并验证页面。
+```
+
+**后续新增一道菜（已整理文字版）：**
 ```text
 按「AI了喵特级菜谱」规范，把下面这个新视频的真实配料、火候分段、带时长步骤和 3 条避坑点
 整理进我的 recipes.json（不要编造），增量更新配音（如已配置），重新构建并验证页面。
@@ -104,12 +116,14 @@ ai-lemiao-special-recipe/
 ├── README.md                                 # 仓库介绍与使用指南
 ├── LICENSE                                   # MIT 开源协议
 ├── references/
-│   ├── video-to-recipe-workflow.md           # 视频→建站→日常使用全流程详解
+│   ├── video-to-recipe-workflow.md           # 平台链接解析矩阵→建站→日常使用全流程详解
+│   ├── image-generation-guide.md             # 三级 AI 自动生图规范（原生/豆包API/网页兜底）
 │   ├── design-system.md                      # 双色令牌、回纹、大号特字 SVG、关键帧
 │   └── multi-device-compat.md                # 五端兼容与防坑清单
 ├── templates/
 │   └── starter-recipes.json                  # 3 道经典示范菜标准 JSON Schema
 └── scripts/
+    ├── gen_image_doubao.py                   # 跨平台豆包专业版/Seedream API 自动生图脚本
     ├── gen_voice_template.py                 # 跨平台可选 Fish Audio 增量配音模板
     └── audit_privacy.py                      # 隐私/凭据/路径解耦自检脚本
 ```

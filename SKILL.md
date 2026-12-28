@@ -1,14 +1,14 @@
 ---
 name: ai-lemiao-special-recipe
-version: 1.0.0
+version: 1.1.0
 description: >-
-  「AI了喵特级菜谱」独立全栈静态菜谱网页 Skill：让任意零配置 AI Agent 从做菜视频/口述开始，
-  完成菜谱结构化抽取、配图与可选 AI 真声增量配音，生成具备宣纸鎏金/黑漆描金双色视觉、
-  大号「特」字双扇门开场动画、可扩容 4/3/2 列菜牌墙、定制下拉与手机底部抽屉、
-  三段式揭盖发光抽签、独立「点菜」栏（含微信 ORD- 导入码）、买菜排期一键开火总控台、
-  专注烹饪队列无缝接力、免湿手语音控制与滑屏兜底的多端自适应中华料理网页应用
+  「AI了喵特级菜谱」独立全栈静态菜谱网页 Skill：让任意零配置 AI Agent 支持「贴一个 B 站 / YouTube / 小红书等链接一键收录新菜」，
+  自动完成视频解析、结构化入库、三级 AI 自动生图（Agent 原生生图 / 豆包专业版 Seedream API / 网页兜底）、
+  可选 AI 真声增量配音，生成具备宣纸鎏金/黑漆描金双色视觉、大号「特」字双扇门开场动画、
+  可扩容 4/3/2 列菜牌墙、定制下拉与手机底部抽屉、三段式揭盖发光抽签、独立「点菜」栏（含微信 ORD- 导入码）、
+  买菜排期一键开火总控台、专注烹饪队列无缝接力、免湿手语音控制与滑屏兜底的多端自适应中华料理网页应用
   （适配 Android / iPhone / iPad / macOS / Windows）。
-  当用户提到「AI了喵特级菜谱」「把做菜视频做成网页」「做一份中华风格个人菜谱网站」
+  当用户贴出做菜视频链接说「帮我收录这个菜谱」，或提到「AI了喵特级菜谱」「做一份中华风格个人菜谱网站」
   「可点菜可排期可语音跟做的菜谱」时使用。
 ---
 
@@ -17,22 +17,31 @@ description: >-
 一份**完全独立、零后端、零外部框架依赖、开箱即用**的多端中华家常菜谱网页规范与工程模板。任意 Agent 读取本 Skill 后，即可帮用户把**做菜视频 / 口述菜谱**变成可部署到任意静态托管平台（Cloudflare Pages / Vercel / Netlify / GitHub Pages）的完整厨房系统。
 
 > **随包资源（按需读取）**：
-> - [references/video-to-recipe-workflow.md](references/video-to-recipe-workflow.md) — **必读全流程**：从视频/口述抽取结构化数据 → 配图与三档语音 → 构建部署 → 日常 5 步使用闭环。
+> - [references/video-to-recipe-workflow.md](references/video-to-recipe-workflow.md) — **必读全流程**：B站/YouTube/小红书平台解析矩阵 → 抽取结构化数据 → 自动生图与三档语音 → 构建部署 → 日常 5 步使用闭环。
+> - [references/image-generation-guide.md](references/image-generation-guide.md) — **三级 AI 自动生图规范**（Agent 原生生图如 Nano Banana → 豆包专业版 Seedream API → 豆包网页兜底）与统一中式美食摄影 Prompt。
 > - [references/design-system.md](references/design-system.md) — 双色设计令牌、9px 几何回纹织带、164px「特」字徽章、竖排菜牌签、定制下拉/底部抽屉与揭盖三段关键帧 CSS。
 > - [references/multi-device-compat.md](references/multi-device-compat.md) — Android / iPhone Safari / iPad / macOS / Windows 多端兼容、微信 WebView 边界与 iOS 音频/语音防坑清单。
 > - [templates/starter-recipes.json](templates/starter-recipes.json) — 标准菜谱 JSON 数据结构示例（3 道经典示范菜）。
+> - [scripts/gen_image_doubao.py](scripts/gen_image_doubao.py) — 无内置生图能力的 Agent 专用的豆包专业版 / 火山方舟 Seedream API 自动生图脚本（支持 `--dry-run` 与零 Key 安全提示）。
 > - [scripts/gen_voice_template.py](scripts/gen_voice_template.py) — 跨平台可选 Fish Audio 增量配音脚本（SHA-256 缓存 + `ffmpeg` 压制，零 Key 时优雅跳过）。
 
 ---
 
-## 零、从发一个做菜视频到上桌的全链路工作流
+## 零、核心触发场景：「贴一个链接，一键收录新菜」
 
-当用户丢给你一个做菜视频（链接/字幕/口播稿/关键帧）或口述菜谱时，严格按以下 4 步推进（完整细则见 [references/video-to-recipe-workflow.md](references/video-to-recipe-workflow.md)）：
+当用户甩出 **B 站 / YouTube / 小红书 / 抖音** 链接（或文字/截图）并说「帮我把这个菜谱收录到我的菜谱里」时，Agent **必须主动一条龙执行以下 5 步**（完整细则见 [references/video-to-recipe-workflow.md](references/video-to-recipe-workflow.md) 与 [references/image-generation-guide.md](references/image-generation-guide.md)）：
 
-1. **阶段 0 · 视频解析 → 真实菜谱 JSON**：提取真实克数、主料反推基准（`mainIng`）、火候节奏分段（`rhythm` + `watchMins`）、带明确时长的分步做法（`≥ 6` 步）、易翻车避坑点（`≥ 3` 条）与 `fridgeTags`。多视频同主题（如小碗蒸菜）做去重合并为 `bowls` 拼碗合集。**绝不编造假菜谱**。
-2. **阶段 1 · 配图与三档语音**：图片压至最大边 `900px` JPEG `quality=82`；语音支持 **① 零配置浏览器原生兜底** / **② 免费 Edge-TTS 离线生成** / **③ Fish Audio 增量 MP3**（环境变量 `FISH_API_KEY` + `FISH_REFERENCE_ID`，严禁写死或提交凭据）。
-3. **阶段 2 · 构建全相对路径站点与免费 HTTPS 部署**：生成纯静态 `dist/`（全相对路径 `assets/...`），完成 1440 / 768 / 390 + 亮暗双色实看验收后，部署至 Cloudflare Pages / Vercel / Netlify / GitHub Pages（HTTPS 下语音控制与屏幕常亮才可授权）。
-4. **阶段 3 · 引导用户跑通日常 5 步闭环**：决定吃啥（揭盖抽签 / 冰箱反查 / `?mode=order` 客人微信点菜 `ORD-` 码）→ 买菜排期（分区合并 + 常备调料折叠）→ 按排期一键开火 → 免湿手语音/滑屏专注跟做 + 长计时穿插做下一道 → 出锅盖「特级封神」印章复盘。
+1. **合规抓取 / 解析菜谱**：
+   - **B 站**：公开 view + subtitle 接口拿字幕 → 无字幕用 `yt-dlp` + `whisper` 转写 → 必要时 `ffmpeg` 抽帧核对；
+   - **YouTube**：`yt-dlp` 抓字幕 → 无字幕转音频跑 `whisper`；
+   - **小红书 / 抖音等登录态站点**：若已授权浏览器/MCP 直接读；若遇登录墙/验证码/HTTP 403/567，**严禁伪造 Cookie 或绕过反爬**，直接礼貌请用户贴文字或发 1–2 张截图。
+2. **结构化入库 `recipes.json`**：抽取真实克数、主料反推基准（`mainIng`）、火候节奏分段（`rhythm` + `watchMins`）、带明确时长的分步做法（`≥ 6` 步）、易翻车避坑点（`≥ 3` 条）与 `fridgeTags`；纠偏 ASR 同音错字，**绝不编造假菜谱**。多视频同主题（如小碗蒸菜）做去重合并为 `bowls` 拼碗合集。
+3. **主动 AI 生图（省去用户找图）**：严格按三级路由执行——
+   - **第 1 级（首选）**：Agent 自带生图能力（如 Antigravity 内置生图 / Nano Banana、ChatGPT/Gemini 等），直接自动生成 `4:3` 美食图存至 `raw-img/<slug>.jpg`；
+   - **第 2 级**：无内置生图能力的 CLI Agent，运行 `scripts/gen_image_doubao.py`（豆包专业版 / 火山方舟 Seedream API，读 `ARK_API_KEY` + `ARK_IMAGE_MODEL`）；
+   - **第 3 级**：两者皆无时，输出可直接粘贴到豆包专业版网页/App 的标准统一 Prompt。
+4. **增量配音与构建**：若配置了 `FISH_API_KEY` + `FISH_REFERENCE_ID` 则运行 `scripts/gen_voice_template.py`（SHA-256 增量缓存，只合成新菜）；否则保持零配置浏览器语音兜底。然后重新构建纯静态 `dist/`（全相对路径 `assets/...`）。
+5. **验收与部署**：确认新图已打包、1440 / 768 / 390 + 亮暗双色零横向溢出，部署至 Cloudflare Pages / Vercel / Netlify / GitHub Pages，引导用户跑通日常 5 步闭环（抽签/点菜 `ORD-` 码 → 买菜排期折叠常备 → 一键开火 → 免湿手语音/滑屏跟做 → 盖章点亮「特」字金徽）。
 
 ---
 
