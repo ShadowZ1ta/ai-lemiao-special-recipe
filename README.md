@@ -1,4 +1,4 @@
-# AI 了喵特技菜谱（`ai-lemiao-special-recipe`）
+# AI 了喵特级菜谱（`ai-lemiao-special-recipe`）
 
 > **丢给 AI 一个做菜视频，变出一整套颜值在线、能给客人点菜、能超市买菜排期、能免湿手语音跟做的多端中华菜谱网站。**
 
@@ -55,7 +55,7 @@ git clone https://github.com/ShadowZ1ta/ai-lemiao-special-recipe.git
 
 **首次建站（从做菜视频出发）：**
 ```text
-请先读取 AI了喵特技菜谱（SKILL.md）以及 references/ 下的全部参考文档，
+请先读取 AI了喵特级菜谱（SKILL.md）以及 references/ 下的全部参考文档，
 按里面的宣纸鎏金/黑漆描金设计系统、多端兼容规范和 5 步厨房工作流，
 帮我从零生成一个纯静态多端菜谱网站。
 
@@ -69,7 +69,7 @@ git clone https://github.com/ShadowZ1ta/ai-lemiao-special-recipe.git
 
 **后续新增一道菜：**
 ```text
-按「AI了喵特技菜谱」规范，把下面这个新视频的真实配料、火候分段、带时长步骤和 3 条避坑点
+按「AI了喵特级菜谱」规范，把下面这个新视频的真实配料、火候分段、带时长步骤和 3 条避坑点
 整理进我的 recipes.json（不要编造），增量更新配音（如已配置），重新构建并验证页面。
 [粘贴新视频字幕或口述]
 ```

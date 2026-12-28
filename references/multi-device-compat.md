@@ -1,4 +1,4 @@
-# 多端兼容适配与防坑清单（`AI了喵特技菜谱`）
+# 多端兼容适配与防坑清单（`AI了喵特级菜谱`）
 
 目标覆盖：**Android 手机 / iPhone (iOS Safari) / iPad 与安卓平板 / macOS / Windows 桌面端**。
 

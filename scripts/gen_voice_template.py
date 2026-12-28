@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""gen_voice_template.py —— 跨平台可选 Fish Audio 增量配音脚本（AI了喵特技菜谱）
+"""gen_voice_template.py —— 跨平台可选 Fish Audio 增量配音脚本（AI了喵特级菜谱）
 
 使用方式：
   1. 设置环境变量：FISH_API_KEY、FISH_REFERENCE_ID（可选 FISH_MODEL）。
