@@ -311,6 +311,13 @@
     playTone(185, 92, 0.09, 'triangle', 0.34);
     setTimeout(function () { playTone(660, 880, 0.13, 'sine', 0.18); }, 55);
   }
+  function playMasterStampSound() {
+    playTone(145, 48, 0.18, 'triangle', 0.44);
+    setTimeout(function () { playTone(1046.5, 0, 0.34, 'sine', 0.22); }, 70);
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+      setTimeout(function () { playTone(f, 0, 0.36, 'sine', 0.14); }, 110 + i * 52);
+    });
+  }
   function playCmdAck() {
     playTone(783.99, 0, 0.055, 'sine', 0.16);
     setTimeout(function () { playTone(1046.5, 0, 0.085, 'sine', 0.16); }, 55);
@@ -1232,16 +1239,76 @@
       openShareCardDialog(activeStampSlug, activeStamp, noteVal);
     });
   }
+  /* ── 落印封神高光盖章演出（特级封神黑漆青龙金印 / 闲章朱砂方印，1.35s 可轻点跳过） ── */
+  var stampFxTimers = [];
+  var stampFxEl = null;
+  function clearStampFx() {
+    stampFxTimers.forEach(function (id) { clearTimeout(id); });
+    stampFxTimers = [];
+    if (stampFxEl) {
+      stampFxEl.classList.remove('is-show', 'is-out', 'is-master');
+      stampFxEl.hidden = true;
+    }
+  }
+  function playStampCeremony(stampText, dishTitle, noteText) {
+    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm) return;
+    if (!stampFxEl) {
+      stampFxEl = document.createElement('div');
+      stampFxEl.id = 'stamp-fx-overlay';
+      stampFxEl.className = 'stamp-fx-overlay';
+      stampFxEl.setAttribute('role', 'status');
+      stampFxEl.setAttribute('aria-live', 'polite');
+      stampFxEl.addEventListener('click', clearStampFx);
+      document.body.appendChild(stampFxEl);
+    }
+    clearStampFx();
+    var isMaster = stampText === '特级封神';
+    var chefSeal = String((SITE_CFG && SITE_CFG.chefSeal) || 'AI了喵');
+    var sparkCnt = isMaster ? 16 : 8;
+    var sparksHtml = '';
+    for (var i = 0; i < sparkCnt; i++) {
+      var ang = (Math.PI * 2 * i) / sparkCnt + (i % 2 ? 0.11 : -0.09);
+      var dist = (isMaster ? 128 : 88) + (i % 3) * (isMaster ? 32 : 20);
+      var tx = (Math.cos(ang) * dist).toFixed(1);
+      var ty = (Math.sin(ang) * dist).toFixed(1);
+      var sz = (isMaster ? 4.5 : 3.5) + (i % 3) * 1.5;
+      var dl = ((i % 4) * 0.032).toFixed(3);
+      sparksHtml += '<i class="sfx-spark" style="--tx:' + tx + 'px;--ty:' + ty + 'px;--sz:' + sz + 'px;--dl:' + dl + 's"></i>';
+    }
+    var badgeHtml = isMaster ? '<div class="sfx-jade-badge" aria-hidden="true">特</div>' : '';
+    var raysHtml = isMaster ? '<div class="sfx-rays" aria-hidden="true"></div>' : '';
+    var subText = noteText ? String(noteText).slice(0, 26) : (isMaster ? '青龙金徽已点亮 · 趁热开动！' : ('已记入手记 · ' + todayStr()));
+    stampFxEl.innerHTML =
+      '<div class="sfx-stage">' + raysHtml +
+      '<div class="sfx-ring" aria-hidden="true"></div>' +
+      '<div class="sfx-sparks" aria-hidden="true">' + sparksHtml + '</div>' +
+      '<div class="sfx-stamp">' + badgeHtml +
+      '<span class="sfx-stamp-txt">' + escHtml(stampText) + '</span>' +
+      '<span class="sfx-seal-mark">' + escHtml(chefSeal) + ' · ' + escHtml(todayStr().slice(5)) + '</span></div>' +
+      '<div class="sfx-caption"><b>《' + escHtml(dishTitle) + '》</b><span>' + escHtml(subText) + '</span></div></div>';
+    stampFxEl.classList.toggle('is-master', isMaster);
+    stampFxEl.hidden = false;
+    void stampFxEl.offsetWidth;
+    stampFxEl.classList.add('is-show');
+    stampFxTimers.push(setTimeout(function () {
+      if (stampFxEl) stampFxEl.classList.add('is-out');
+    }, 1020));
+    stampFxTimers.push(setTimeout(clearStampFx, 1360));
+  }
+
   if (stampSaveBtn && stampDlg) {
     stampSaveBtn.addEventListener('click', function () {
       var d = CMAP[activeStampSlug]; if (!d) return;
-      cookLogs.unshift({ id: String(Date.now()), slug: activeStampSlug, name: d.name, date: todayStr(), stamp: activeStamp, note: stampNoteIn ? stampNoteIn.value.trim() : '' });
+      var noteVal = stampNoteIn ? stampNoteIn.value.trim() : '';
+      cookLogs.unshift({ id: String(Date.now()), slug: activeStampSlug, name: d.name, date: todayStr(), stamp: activeStamp, note: noteVal });
       saveJson(KEYS.logs, cookLogs);
-      playStampSound();
+      if (activeStamp === '特级封神') playMasterStampSound();
+      else playStampSound();
       if (stampDlg.close) stampDlg.close(); else stampDlg.removeAttribute('open');
       syncMasterBadgesAndNotes(); renderJournal();
+      playStampCeremony(activeStamp, d.name, noteVal);
       if (activeStamp === '特级封神' && typeof triggerDishGlow === 'function') triggerDishGlow();
-      showToast(activeStamp === '特级封神' ? '特级金徽已点亮！' : ('已盖章「' + activeStamp + '」'));
     });
   }
 
@@ -2869,9 +2936,10 @@
         names.push(d.name);
       });
       saveJson(KEYS.logs, cookLogs);
-      playStampSound(); syncMasterBadgesAndNotes(); renderJournal();
+      playMasterStampSound(); syncMasterBadgesAndNotes(); renderJournal();
       if (dfDlg.close) dfDlg.close();
-      showToast('已为「' + names.join('、') + '」点亮特级金徽！');
+      var titleLbl = names.length > 1 ? (names[0] + ' 等 ' + names.length + ' 道') : (names[0] || '今晚菜单');
+      playStampCeremony('特级封神', titleLbl, '整桌统筹一气呵成！');
     });
     if (dfBody) {
       var dswX = 0, dswY = 0, dswOn = false;
