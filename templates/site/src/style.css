@@ -2144,7 +2144,8 @@ body.is-guest-order #share-order-link { display: none !important; }
   .timer-dock { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; }
 }
 
-/* ── v8.1 · 上菜落印盖章高光演出（特级封神黑漆青龙金印 / 闲章朱砂方印） ── */
+/* ── v8.2 · 「一印封神」震撼大招盖章演出（320px 青龙大印 + 闪屏震屏 + 双波双光 + 御批横额） ── */
+html.is-stamp-active { overflow: hidden; scrollbar-gutter: auto; }
 .stamp-fx-overlay {
   position: fixed;
   inset: 0;
@@ -2154,80 +2155,112 @@ body.is-guest-order #share-order-link { display: none !important; }
   padding: 20px;
   cursor: pointer;
   user-select: none;
-  background: rgba(20, 15, 11, .34);
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
+  overflow: hidden;
+  background: rgba(20, 15, 11, .38);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   opacity: 0;
-  transition: opacity 220ms ease;
+  transition: opacity 180ms ease;
 }
 .stamp-fx-overlay[hidden] { display: none !important; }
 .stamp-fx-overlay.is-master {
-  background: radial-gradient(circle at 50% 48%, rgba(234, 194, 110, .18) 0%, rgba(12, 9, 7, .74) 56%, rgba(8, 6, 4, .82) 100%);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 214, 112, .22) 0%, rgba(16, 11, 7, .82) 52%, rgba(7, 5, 4, .92) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 .stamp-fx-overlay.is-show { opacity: 1; }
-.stamp-fx-overlay.is-out { opacity: 0; pointer-events: none; transition: opacity 320ms ease; }
+.stamp-fx-overlay.is-out { opacity: 0; pointer-events: none; transition: opacity 360ms ease; }
+.sfx-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 250, 224, .95) 0%, rgba(255, 215, 118, .55) 36%, rgba(255, 200, 90, 0) 72%);
+  opacity: 0;
+  z-index: 6;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-flash {
+  animation: sfxFlashBang 360ms ease-out 145ms forwards;
+}
 .sfx-stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   pointer-events: none;
+  z-index: 2;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-stage {
+  animation: sfxScreenShake 300ms ease-out 155ms;
 }
 .sfx-rays {
   position: absolute;
   left: 50%;
-  top: 42%;
-  width: min(520px, 128vw);
-  height: min(520px, 128vw);
-  margin: calc(min(520px, 128vw) / -2) 0 0 calc(min(520px, 128vw) / -2);
+  top: 40%;
+  width: min(860px, 195vw);
+  height: min(860px, 195vw);
+  margin: calc(min(860px, 195vw) / -2) 0 0 calc(min(860px, 195vw) / -2);
   border-radius: 50%;
-  background:
-    radial-gradient(circle, rgba(255, 240, 178, .66) 0%, rgba(234, 194, 110, .24) 30%, transparent 66%),
-    repeating-conic-gradient(from 0deg, rgba(255, 232, 158, .44) 0deg 8deg, transparent 8deg 20deg);
-  mask-image: radial-gradient(circle, #000 18%, transparent 72%);
-  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 16%, rgba(0, 0, 0, .78) 42%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 16%, rgba(0, 0, 0, .78) 42%, transparent 72%);
   opacity: 0;
-  transform: scale(.3) rotate(0deg);
+  transform: scale(.28) rotate(0deg);
 }
-.stamp-fx-overlay.is-master.is-show .sfx-rays {
-  animation: sfxRaysPop 1080ms var(--ease) 150ms forwards;
+.sfx-rays-a {
+  background:
+    radial-gradient(circle, rgba(255, 242, 182, .82) 0%, rgba(234, 194, 110, .34) 26%, transparent 62%),
+    repeating-conic-gradient(from 0deg, rgba(255, 232, 152, .56) 0deg 7deg, transparent 7deg 18deg);
+}
+.sfx-rays-b {
+  background: repeating-conic-gradient(from 9deg, rgba(234, 194, 110, .34) 0deg 4deg, transparent 4deg 20deg);
+}
+.stamp-fx-overlay.is-master.is-show .sfx-rays-a {
+  animation: sfxRaysPopA 1520ms var(--ease) 150ms forwards;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-rays-b {
+  animation: sfxRaysPopB 1600ms linear 150ms forwards;
 }
 .sfx-ring {
   position: absolute;
   left: 50%;
-  top: 42%;
-  width: 140px;
-  height: 140px;
-  margin: -70px 0 0 -70px;
+  top: 40%;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
   border-radius: 50%;
-  border: 3px solid var(--vermilion);
-  box-shadow: 0 0 18px rgba(180, 40, 35, .42);
+  border: 4px solid var(--vermilion);
+  box-shadow: 0 0 22px rgba(180, 40, 35, .48);
   opacity: 0;
-  transform: scale(.55);
+  transform: scale(.48);
 }
 .stamp-fx-overlay.is-master .sfx-ring {
-  border-width: 4px;
-  border-color: #FFE49A;
-  box-shadow: 0 0 28px rgba(234, 194, 110, .82);
+  border-width: 5px;
+  border-color: #FFF0B3;
+  box-shadow: 0 0 36px rgba(255, 214, 108, .92);
 }
-.stamp-fx-overlay.is-show .sfx-ring {
-  animation: sfxRingWave 680ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards;
+.sfx-ring-2 {
+  border-width: 3px;
+  border-color: #EAC26E;
+}
+.stamp-fx-overlay.is-show .sfx-ring-1 {
+  animation: sfxRingWave 740ms cubic-bezier(0.16, 1, 0.3, 1) 155ms forwards;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-ring-2 {
+  animation: sfxRingWave 880ms cubic-bezier(0.16, 1, 0.3, 1) 255ms forwards;
 }
 .sfx-sparks {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 40%;
   width: 0;
   height: 0;
+  z-index: 4;
 }
 .sfx-spark {
   --tx: 0px;
   --ty: 0px;
-  --sz: 5px;
+  --sz: 6px;
   --dl: 0s;
   position: absolute;
   left: 0;
@@ -2237,66 +2270,119 @@ body.is-guest-order #share-order-link { display: none !important; }
   margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
   border-radius: 50%;
   background: var(--vermilion);
-  box-shadow: 0 0 6px rgba(180, 40, 35, .55);
+  box-shadow: 0 0 6px rgba(180, 40, 35, .6);
   opacity: 0;
   transform: translate(0, 0) scale(.4);
 }
 .stamp-fx-overlay.is-master .sfx-spark {
-  background: radial-gradient(circle, #FFFDF0 0%, #F4CA64 58%, transparent 100%);
-  box-shadow: 0 0 10px rgba(255, 224, 128, .92);
+  background: radial-gradient(circle, #FFFFFF 0%, #FFE082 48%, rgba(234, 194, 110, 0) 100%);
+  box-shadow: 0 0 12px rgba(255, 224, 128, .98);
 }
 .stamp-fx-overlay.is-show .sfx-spark {
-  animation: sfxSparkFly 720ms cubic-bezier(0.16, 1, 0.3, 1) calc(190ms + var(--dl)) forwards;
+  animation: sfxSparkFly 880ms cubic-bezier(0.16, 1, 0.3, 1) calc(165ms + var(--dl)) forwards;
 }
+/* 主印：特级青龙大徽章（桌面 320px / 手机 252px） */
+.sfx-dragon-seal {
+  position: relative;
+  z-index: 4;
+  width: min(320px, 68vw);
+  height: min(320px, 68vw);
+  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, .82)) drop-shadow(0 0 44px rgba(255, 214, 108, .66));
+  opacity: 0;
+  transform: scale(3.15) rotate(-18deg) translateY(-40px);
+}
+.sfx-dragon-seal .ms-crest-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.stamp-fx-overlay.is-master.is-show .sfx-dragon-seal {
+  animation: sfxDragonSlam 340ms cubic-bezier(0.16, 1.15, 0.32, 1) forwards;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-dragon-seal .ms-shine-bar {
+  animation: msMetallicSweep 660ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+}
+.stamp-fx-overlay.is-master.is-show .sfx-dragon-seal .ms-shine-bar-2 {
+  animation: msMetallicSweep 660ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards;
+}
+/* 御批鎏金横额 */
+.sfx-banner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, 92vw);
+  padding: 12px 26px 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(234, 194, 110, .78);
+  background: linear-gradient(180deg, rgba(28, 21, 14, .92) 0%, rgba(14, 10, 7, .94) 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .65), 0 0 28px rgba(234, 194, 110, .26);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px) scale(.86);
+}
+.stamp-fx-overlay.is-master.is-show .sfx-banner {
+  animation: sfxCapIn 360ms cubic-bezier(0.22, 1.3, 0.36, 1) 240ms forwards;
+}
+.sfx-banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(28px, 7.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: .24em;
+  padding-left: .24em;
+  line-height: 1.1;
+  color: #FFE9A6;
+  text-shadow: 0 2px 0 #7E4E0D, 0 6px 22px rgba(255, 204, 82, .65);
+  white-space: nowrap;
+}
+.sfx-banner-title::before, .sfx-banner-title::after {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #EAC26E);
+  flex: 0 0 auto;
+}
+.sfx-banner-title::after {
+  background: linear-gradient(90deg, #EAC26E, transparent);
+}
+.sfx-banner-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sfx-banner-dish { font-size: 15px; font-weight: 700; color: #FFF8E6; }
+.sfx-banner-note { font-size: 12.5px; color: #DECBA2; line-height: 1.45; }
+/* 普通闲章：厚重宣纸朱砂大方印 */
 .sfx-stamp {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 214px;
-  padding: 20px 26px 18px;
-  border-radius: 10px;
-  border: 4px solid var(--vermilion);
-  outline: 2px solid var(--vermilion);
-  outline-offset: -9px;
-  background: rgba(255, 251, 244, .97);
+  gap: 10px;
+  min-width: min(260px, 74vw);
+  padding: 24px 32px 20px;
+  border-radius: 12px;
+  border: 5px solid var(--vermilion);
+  outline: 2.5px solid var(--vermilion);
+  outline-offset: -11px;
+  background: rgba(255, 251, 244, .98);
   color: var(--vermilion);
-  box-shadow: 0 18px 46px rgba(28, 16, 12, .32), inset 0 0 22px rgba(180, 40, 35, .1);
-  transform: scale(2.35) rotate(-14deg);
+  box-shadow: 0 22px 54px rgba(28, 16, 12, .38), inset 0 0 24px rgba(180, 40, 35, .12);
+  transform: scale(2.8) rotate(-15deg);
   opacity: 0;
 }
-.stamp-fx-overlay.is-master .sfx-stamp {
-  border-color: #EAC26E;
-  outline-color: rgba(255, 241, 198, .72);
-  background: radial-gradient(circle at 50% 24%, #2B2117 0%, #14100C 72%);
-  color: #FFF0BD;
-  box-shadow: 0 20px 58px rgba(0, 0, 0, .72), 0 0 38px rgba(234, 194, 110, .48), inset 0 0 24px rgba(234, 194, 110, .14);
-  padding-top: 22px;
-}
 .stamp-fx-overlay.is-show .sfx-stamp {
-  animation: sfxStampSlam 340ms cubic-bezier(0.2, 1.15, 0.36, 1) forwards;
-}
-.sfx-jade-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3CA66F 0%, #165136 72%);
-  border: 2.5px solid #EAC26E;
-  box-shadow: 0 0 18px rgba(234, 194, 110, .55);
-  display: grid;
-  place-items: center;
-  color: #FFF4CC;
-  font-size: 24px;
-  font-weight: 700;
+  animation: sfxNormalSlam 340ms cubic-bezier(0.18, 1.15, 0.34, 1) forwards;
 }
 .sfx-stamp-txt {
-  font-size: clamp(28px, 6.8vw, 36px);
+  font-size: clamp(32px, 7.6vw, 42px);
   font-weight: 700;
   letter-spacing: .16em;
-  line-height: 1.12;
+  line-height: 1.1;
   padding-left: .16em;
   white-space: nowrap;
 }
@@ -2304,24 +2390,22 @@ body.is-guest-order #share-order-link { display: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 3px;
-  border: 1px solid currentColor;
+  border: 1.5px solid currentColor;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: .1em;
-  opacity: .88;
 }
-.stamp-fx-overlay.is-master .sfx-seal-mark {
+.sfx-seal-mark.is-red {
   background: #B42823;
   border-color: #EAC26E;
   color: #FFF8E6;
-  opacity: 1;
 }
 .sfx-caption {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2337,34 +2421,73 @@ body.is-guest-order #share-order-link { display: none !important; }
   transform: translateY(10px) scale(.95);
   box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
 }
-.sfx-caption b { font-size: 14.5px; color: #F7DFA0; letter-spacing: .04em; }
-.sfx-caption span { font-size: 12px; color: #E2D5BA; }
+.sfx-caption b { font-size: 15px; color: #F7DFA0; letter-spacing: .04em; }
+.sfx-caption span { font-size: 12.5px; color: #E2D5BA; }
 .stamp-fx-overlay.is-show .sfx-caption {
   animation: sfxCapIn 300ms var(--ease) 220ms forwards;
 }
-@keyframes sfxStampSlam {
-  0% { opacity: 0; transform: scale(2.35) rotate(-14deg); filter: blur(2px); }
-  54% { opacity: 1; transform: scale(.91) rotate(2deg); filter: blur(0); }
-  76% { opacity: 1; transform: scale(1.04) rotate(-4deg); }
+.sfx-skip-tip {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: rgba(244, 216, 151, .72);
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+@keyframes sfxDragonSlam {
+  0% { opacity: 0; transform: scale(3.15) rotate(-18deg) translateY(-40px); filter: blur(4px) drop-shadow(0 0 20px rgba(255, 224, 128, .2)); }
+  48% { opacity: 1; transform: scale(.87) rotate(2.5deg) translateY(6px); filter: blur(0) drop-shadow(0 0 58px rgba(255, 224, 128, .92)); }
+  74% { opacity: 1; transform: scale(1.06) rotate(-1.5deg) translateY(-3px); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+}
+@keyframes sfxNormalSlam {
+  0% { opacity: 0; transform: scale(2.8) rotate(-15deg); filter: blur(2.5px); }
+  52% { opacity: 1; transform: scale(.9) rotate(2deg); filter: blur(0); }
+  76% { opacity: 1; transform: scale(1.05) rotate(-4deg); }
   100% { opacity: 1; transform: scale(1) rotate(-3deg); }
 }
-@keyframes sfxRingWave {
-  0% { opacity: .95; transform: scale(.55); }
-  100% { opacity: 0; transform: scale(2.75); }
+@keyframes sfxFlashBang {
+  0% { opacity: 0; }
+  18% { opacity: .88; }
+  100% { opacity: 0; }
 }
-@keyframes sfxRaysPop {
-  0% { opacity: 0; transform: scale(.3) rotate(0deg); }
-  26% { opacity: 1; transform: scale(1.05) rotate(14deg); }
-  100% { opacity: .62; transform: scale(1.16) rotate(32deg); }
+@keyframes sfxScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(-7px, 5px); }
+  32% { transform: translate(6px, -6px); }
+  48% { transform: translate(-5px, -3px); }
+  64% { transform: translate(4px, 4px); }
+  80% { transform: translate(-2px, -1px); }
+}
+@keyframes sfxRingWave {
+  0% { opacity: .96; transform: scale(.48); }
+  100% { opacity: 0; transform: scale(3.85); }
+}
+@keyframes sfxRaysPopA {
+  0% { opacity: 0; transform: scale(.28) rotate(0deg); }
+  22% { opacity: 1; transform: scale(1.06) rotate(14deg); }
+  100% { opacity: .72; transform: scale(1.22) rotate(36deg); }
+}
+@keyframes sfxRaysPopB {
+  0% { opacity: 0; transform: scale(.36) rotate(0deg); }
+  26% { opacity: .9; transform: scale(1.04) rotate(-16deg); }
+  100% { opacity: .48; transform: scale(1.24) rotate(-40deg); }
 }
 @keyframes sfxSparkFly {
   0% { opacity: 0; transform: translate(0, 0) scale(.4); }
-  20% { opacity: 1; transform: translate(calc(var(--tx) * .45), calc(var(--ty) * .45)) scale(1.18); }
-  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.18); }
+  18% { opacity: 1; transform: translate(calc(var(--tx) * .45), calc(var(--ty) * .45)) scale(1.3); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.16); }
 }
 @keyframes sfxCapIn {
-  0% { opacity: 0; transform: translateY(10px) scale(.95); }
+  0% { opacity: 0; transform: translateY(16px) scale(.86); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 720px) {
+  .sfx-dragon-seal { width: min(252px, 68vw); height: min(252px, 68vw); }
+  .sfx-banner { padding: 10px 18px 11px; }
+  .sfx-banner-title::before, .sfx-banner-title::after { width: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

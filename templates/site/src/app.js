@@ -307,15 +307,127 @@
     var f = checked ? scale[Math.min(scale.length - 1, idx % scale.length)] : 392;
     playTone(f, checked ? f * 1.02 : 293.66, 0.095, 'triangle', checked ? 0.28 : 0.16);
   }
+  function playStampImpactNoise(c, startTime, vol, cutoff) {
+    // 物理印章砸纸/案板的瞬态冲击白噪（「啪/咚」脆实感）
+    try {
+      var len = Math.floor(c.sampleRate * 0.065);
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+      }
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var filt = c.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(cutoff || 920, startTime);
+      filt.frequency.exponentialRampToValueAtTime(160, startTime + 0.06);
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(vol || 0.65, startTime);
+      ng.gain.exponentialRampToValueAtTime(0.001, startTime + 0.065);
+      src.connect(filt); filt.connect(ng); ng.connect(c.destination);
+      src.start(startTime);
+    } catch (e) {}
+  }
   function playStampSound() {
-    playTone(185, 92, 0.09, 'triangle', 0.34);
-    setTimeout(function () { playTone(660, 880, 0.13, 'sine', 0.18); }, 55);
+    var c = getAudioCtx();
+    if (!c) return;
+    var t = c.currentTime;
+    // 实体木印砸纸：低频闷咚 + 纸面拍击瞬态 + 清音小尾韵
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(195, t);
+    o.frequency.exponentialRampToValueAtTime(62, t + 0.11);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.46, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + 0.15);
+    playStampImpactNoise(c, t, 0.42, 1100);
+    setTimeout(function () { playTone(659.25, 880, 0.14, 'sine', 0.16); }, 70);
   }
   function playMasterStampSound() {
-    playTone(145, 48, 0.18, 'triangle', 0.44);
-    setTimeout(function () { playTone(1046.5, 0, 0.34, 'sine', 0.22); }, 70);
-    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-      setTimeout(function () { playTone(f, 0, 0.36, 'sine', 0.14); }, 110 + i * 52);
+    var c = getAudioCtx();
+    if (!c) return;
+    var t = c.currentTime;
+    // 1) 0ms-145ms: 大印破空下坠风声
+    try {
+      var wLen = Math.floor(c.sampleRate * 0.145);
+      var wBuf = c.createBuffer(1, wLen, c.sampleRate);
+      var wCh = wBuf.getChannelData(0);
+      for (var k = 0; k < wLen; k++) wCh[k] = (Math.random() * 2 - 1) * (k / wLen);
+      var wSrc = c.createBufferSource(); wSrc.buffer = wBuf;
+      var wFilt = c.createBiquadFilter(); wFilt.type = 'bandpass'; wFilt.Q.setValueAtTime(1.8, t);
+      wFilt.frequency.setValueAtTime(2200, t);
+      wFilt.frequency.exponentialRampToValueAtTime(420, t + 0.14);
+      var wg = c.createGain();
+      wg.gain.setValueAtTime(0.001, t);
+      wg.gain.linearRampToValueAtTime(0.28, t + 0.12);
+      wg.gain.exponentialRampToValueAtTime(0.001, t + 0.145);
+      wSrc.connect(wFilt); wFilt.connect(wg); wg.connect(c.destination);
+      wSrc.start(t);
+    } catch (e) {}
+
+    // 2) 150ms 撞击瞬间: 超重玉玺砸案（Sub 鼓点 + 木箱共振 + 纸面爆拍）
+    var hit = t + 0.15;
+    playStampImpactNoise(c, hit, 0.62, 1280);
+    var sub = c.createOscillator(), sg = c.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(160, hit);
+    sub.frequency.exponentialRampToValueAtTime(36, hit + 0.28);
+    sg.gain.setValueAtTime(0.001, hit);
+    sg.gain.linearRampToValueAtTime(0.58, hit + 0.008);
+    sg.gain.exponentialRampToValueAtTime(0.001, hit + 0.34);
+    sub.connect(sg); sg.connect(c.destination);
+    sub.start(hit); sub.stop(hit + 0.36);
+
+    var wood = c.createOscillator(), woodG = c.createGain();
+    wood.type = 'triangle';
+    wood.frequency.setValueAtTime(260, hit);
+    wood.frequency.exponentialRampToValueAtTime(102, hit + 0.14);
+    woodG.gain.setValueAtTime(0.001, hit);
+    woodG.gain.linearRampToValueAtTime(0.36, hit + 0.005);
+    woodG.gain.exponentialRampToValueAtTime(0.001, hit + 0.16);
+    wood.connect(woodG); woodG.connect(c.destination);
+    wood.start(hit); wood.stop(hit + 0.18);
+
+    // 3) 165ms: 黄铜圣钟共鸣泛音
+    [[523.25, 0.18, 0.9], [1046.5, 0.22, 0.85], [1576, 0.11, 0.62], [2102, 0.06, 0.45]].forEach(function (p) {
+      var bo = c.createOscillator(), bg = c.createGain();
+      bo.type = 'sine'; bo.frequency.setValueAtTime(p[0], hit + 0.015);
+      bg.gain.setValueAtTime(0.001, hit + 0.015);
+      bg.gain.linearRampToValueAtTime(p[1], hit + 0.025);
+      bg.gain.exponentialRampToValueAtTime(0.0008, hit + 0.015 + p[2]);
+      bo.connect(bg); bg.connect(c.destination);
+      bo.start(hit + 0.015); bo.stop(hit + 0.05 + p[2]);
+    });
+
+    // 4) 220ms: 金色气流扫光 + 中华五声音阶辉煌上行和弦
+    try {
+      var sLen = Math.floor(c.sampleRate * 0.56);
+      var sBuf = c.createBuffer(1, sLen, c.sampleRate);
+      var sCh = sBuf.getChannelData(0);
+      for (var j = 0; j < sLen; j++) sCh[j] = (Math.random() * 2 - 1) * Math.sin((j / sLen) * Math.PI);
+      var sSrc = c.createBufferSource(); sSrc.buffer = sBuf;
+      var sFilt = c.createBiquadFilter(); sFilt.type = 'bandpass'; sFilt.Q.setValueAtTime(2.4, hit + 0.06);
+      sFilt.frequency.setValueAtTime(1200, hit + 0.06);
+      sFilt.frequency.exponentialRampToValueAtTime(5600, hit + 0.58);
+      var sng = c.createGain();
+      sng.gain.setValueAtTime(0.001, hit + 0.06);
+      sng.gain.linearRampToValueAtTime(0.16, hit + 0.24);
+      sng.gain.exponentialRampToValueAtTime(0.001, hit + 0.62);
+      sSrc.connect(sFilt); sFilt.connect(sng); sng.connect(c.destination);
+      sSrc.start(hit + 0.06);
+    } catch (e) {}
+    [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach(function (f, i) {
+      var fo = c.createOscillator(), fg = c.createGain();
+      var st = hit + 0.08 + i * 0.052;
+      fo.type = 'sine'; fo.frequency.setValueAtTime(f, st);
+      fg.gain.setValueAtTime(0.001, st);
+      fg.gain.linearRampToValueAtTime(0.14, st + 0.015);
+      fg.gain.exponentialRampToValueAtTime(0.0008, st + 0.58);
+      fo.connect(fg); fg.connect(c.destination);
+      fo.start(st); fo.stop(st + 0.62);
     });
   }
   function playCmdAck() {
@@ -1239,17 +1351,28 @@
       openShareCardDialog(activeStampSlug, activeStamp, noteVal);
     });
   }
-  /* ── 落印封神高光盖章演出（特级封神黑漆青龙金印 / 闲章朱砂方印，1.35s 可轻点跳过） ── */
+  /* ── 「一印封神」震撼大招盖章演出（320px 青龙大印俯冲砸案 + 闪屏震屏 + 双波双光 + 1.85s 可跳过） ── */
   var stampFxTimers = [];
   var stampFxEl = null;
   function clearStampFx() {
     stampFxTimers.forEach(function (id) { clearTimeout(id); });
     stampFxTimers = [];
+    root.classList.remove('is-stamp-active');
     if (stampFxEl) {
       stampFxEl.classList.remove('is-show', 'is-out', 'is-master');
       stampFxEl.hidden = true;
     }
   }
+  function cloneDragonCrestSvgHtml() {
+    var src = document.querySelector('#master-splash .ms-crest-svg');
+    if (!src) return '';
+    var raw = src.outerHTML;
+    // 替换内部 defs 渐变与 clipPath ID，避免与开屏 DOM 冲突导致渐变失效
+    return raw.replace(/id="ms-/g, 'id="sfx-').replace(/url\(#ms-/g, 'url(#sfx-');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && stampFxEl && !stampFxEl.hidden) clearStampFx();
+  });
   function playStampCeremony(stampText, dishTitle, noteText) {
     var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (rm) return;
@@ -1265,36 +1388,58 @@
     clearStampFx();
     var isMaster = stampText === '特级封神';
     var chefSeal = String((SITE_CFG && SITE_CFG.chefSeal) || 'AI了喵');
-    var sparkCnt = isMaster ? 16 : 8;
+    var sparkCnt = isMaster ? 32 : 12;
     var sparksHtml = '';
     for (var i = 0; i < sparkCnt; i++) {
-      var ang = (Math.PI * 2 * i) / sparkCnt + (i % 2 ? 0.11 : -0.09);
-      var dist = (isMaster ? 128 : 88) + (i % 3) * (isMaster ? 32 : 20);
+      var ang = (Math.PI * 2 * i) / sparkCnt + (i % 2 ? 0.13 : -0.09);
+      var dist = (isMaster ? 180 : 108) + (i % 4) * (isMaster ? 48 : 24);
       var tx = (Math.cos(ang) * dist).toFixed(1);
       var ty = (Math.sin(ang) * dist).toFixed(1);
-      var sz = (isMaster ? 4.5 : 3.5) + (i % 3) * 1.5;
-      var dl = ((i % 4) * 0.032).toFixed(3);
+      var sz = (isMaster ? 4.5 : 4) + (i % 4) * (isMaster ? 1.8 : 1.2);
+      var dl = ((i % 6) * 0.028).toFixed(3);
       sparksHtml += '<i class="sfx-spark" style="--tx:' + tx + 'px;--ty:' + ty + 'px;--sz:' + sz + 'px;--dl:' + dl + 's"></i>';
     }
-    var badgeHtml = isMaster ? '<div class="sfx-jade-badge" aria-hidden="true">特</div>' : '';
-    var raysHtml = isMaster ? '<div class="sfx-rays" aria-hidden="true"></div>' : '';
-    var subText = noteText ? String(noteText).slice(0, 26) : (isMaster ? '青龙金徽已点亮 · 趁热开动！' : ('已记入手记 · ' + todayStr()));
-    stampFxEl.innerHTML =
-      '<div class="sfx-stage">' + raysHtml +
-      '<div class="sfx-ring" aria-hidden="true"></div>' +
-      '<div class="sfx-sparks" aria-hidden="true">' + sparksHtml + '</div>' +
-      '<div class="sfx-stamp">' + badgeHtml +
-      '<span class="sfx-stamp-txt">' + escHtml(stampText) + '</span>' +
-      '<span class="sfx-seal-mark">' + escHtml(chefSeal) + ' · ' + escHtml(todayStr().slice(5)) + '</span></div>' +
-      '<div class="sfx-caption"><b>《' + escHtml(dishTitle) + '》</b><span>' + escHtml(subText) + '</span></div></div>';
+    var subText = noteText ? String(noteText).slice(0, 32) : (isMaster ? '青龙金徽已点亮 · 趁热上桌开动！' : ('已记入手记 · ' + todayStr()));
+    if (isMaster) {
+      var dragonSvg = cloneDragonCrestSvgHtml();
+      stampFxEl.innerHTML =
+        '<div class="sfx-flash" aria-hidden="true"></div>' +
+        '<div class="sfx-stage">' +
+        '<div class="sfx-rays sfx-rays-a" aria-hidden="true"></div>' +
+        '<div class="sfx-rays sfx-rays-b" aria-hidden="true"></div>' +
+        '<div class="sfx-ring sfx-ring-1" aria-hidden="true"></div>' +
+        '<div class="sfx-ring sfx-ring-2" aria-hidden="true"></div>' +
+        '<div class="sfx-sparks" aria-hidden="true">' + sparksHtml + '</div>' +
+        '<div class="sfx-dragon-seal">' + (dragonSvg || '<div class="sfx-stamp-txt">特</div>') + '</div>' +
+        '<div class="sfx-banner">' +
+        '<div class="sfx-banner-title">特级封神</div>' +
+        '<div class="sfx-banner-meta">' +
+        '<span class="sfx-banner-dish">《' + escHtml(dishTitle) + '》</span>' +
+        '<span class="sfx-seal-mark is-red">' + escHtml(chefSeal) + ' · ' + escHtml(todayStr().slice(5)) + '</span></div>' +
+        '<div class="sfx-banner-note">' + escHtml(subText) + '</div>' +
+        '</div></div>' +
+        '<span class="sfx-skip-tip">轻点任意处跳过</span>';
+    } else {
+      stampFxEl.innerHTML =
+        '<div class="sfx-stage">' +
+        '<div class="sfx-ring sfx-ring-1" aria-hidden="true"></div>' +
+        '<div class="sfx-sparks" aria-hidden="true">' + sparksHtml + '</div>' +
+        '<div class="sfx-stamp">' +
+        '<span class="sfx-stamp-txt">' + escHtml(stampText) + '</span>' +
+        '<span class="sfx-seal-mark">' + escHtml(chefSeal) + ' · ' + escHtml(todayStr().slice(5)) + '</span></div>' +
+        '<div class="sfx-caption"><b>《' + escHtml(dishTitle) + '》</b><span>' + escHtml(subText) + '</span></div></div>';
+    }
     stampFxEl.classList.toggle('is-master', isMaster);
+    root.classList.add('is-stamp-active');
     stampFxEl.hidden = false;
     void stampFxEl.offsetWidth;
     stampFxEl.classList.add('is-show');
+    var outAt = isMaster ? 1480 : 1080;
+    var endAt = isMaster ? 1860 : 1420;
     stampFxTimers.push(setTimeout(function () {
       if (stampFxEl) stampFxEl.classList.add('is-out');
-    }, 1020));
-    stampFxTimers.push(setTimeout(clearStampFx, 1360));
+    }, outAt));
+    stampFxTimers.push(setTimeout(clearStampFx, endAt));
   }
 
   if (stampSaveBtn && stampDlg) {
@@ -1308,7 +1453,7 @@
       if (stampDlg.close) stampDlg.close(); else stampDlg.removeAttribute('open');
       syncMasterBadgesAndNotes(); renderJournal();
       playStampCeremony(activeStamp, d.name, noteVal);
-      if (activeStamp === '特级封神' && typeof triggerDishGlow === 'function') triggerDishGlow();
+      if (activeStamp === '特级封神' && typeof triggerDishGlow === 'function') triggerDishGlow(true);
     });
   }
 
@@ -2973,15 +3118,17 @@
   // 彩蛋1a：主图料理发光触发器
   var auraFx = document.getElementById('dish-aura-fx');
   var dishGlowBtn = document.getElementById('dish-glow-btn');
-  function triggerDishGlow() {
+  function triggerDishGlow(silent) {
     if (!auraFx) return;
     auraFx.classList.remove('is-glowing');
     void auraFx.offsetWidth;
     auraFx.classList.add('is-glowing');
-    playGoldenReveal();
-    showToast('✦ 料理发光！特级美味准备开动！');
+    if (!silent) {
+      playGoldenReveal();
+      showToast('✦ 料理发光！特级美味准备开动！');
+    }
   }
-  if (dishGlowBtn) dishGlowBtn.addEventListener('click', triggerDishGlow);
+  if (dishGlowBtn) dishGlowBtn.addEventListener('click', function () { triggerDishGlow(false); });
 
   var openShareBtn = document.getElementById('open-share-card');
   if (openShareBtn) openShareBtn.addEventListener('click', function () {
