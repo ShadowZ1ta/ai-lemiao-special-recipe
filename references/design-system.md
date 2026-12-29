@@ -1,169 +1,72 @@
-# 设计令牌与标志性组件参考（`AI了喵特级菜谱`）
+# 设计令牌与标志性组件参考（`AI了喵特级菜谱` v2.0.0）
 
 ## 一、双色 CSS 变量（宣纸鎏金 / 黑漆描金）
 
 ```css
 :root {
   --bg: #F5F1E8;
-  --surface: #FFFDF8;
-  --raised: #ECE4D4;
-  --ink: #1C1917;
-  --ink2: #4A433B;
-  --dim: #73685A;
-  --line: #E2D9C8;
-  --line2: #CEC1A9;
+  --surface: #FFFDF9;
+  --raised: #ECE5D8;
+  --ink: #1C1816;
+  --ink2: #4A423A;
+  --dim: #6F6457;
+  --line: #DFD5C3;
+  --line2: #C8BAA2;
   --vermilion: #B42823;
-  --vermilion-ink: #FFFDF8;
-  --vermilion-soft: #F8E6E4;
+  --vermilion-ink: #FFFFFF;
+  --vermilion-soft: #F9E8E7;
   --gold: #9E701F;
   --gold-bright: #C9963A;
-  --gold-soft: #F6ECD6;
+  --gold-soft: rgba(184, 134, 46, .13);
   --jade: #246A56;
-  --jade-ink: #F4FAF7;
-  --jade-soft: #E1EFEA;
-  --lacquer: #191613;
-  --header-bg: rgba(245, 241, 232, .94);
+  --jade-ink: #FFFFFF;
+  --jade-soft: #E6F2EE;
+  --lacquer: #191512;
+  --header-bg: rgba(245, 241, 232, .95);
   --r-sm: 6px;
   --r-md: 10px;
+  --r-lg: 14px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
 }
-
-@media (prefers-color-scheme: dark) {
-  html:not(.light) {
-    --bg: #0E0D0C;
-    --surface: #181614;
-    --raised: #231F1B;
-    --ink: #F4EFE6;
-    --ink2: #CFC6B7;
-    --dim: #A19684;
-    --line: #2C2721;
-    --line2: #433A2E;
-    --vermilion: #DF5242;
-    --vermilion-ink: #FFFDF8;
-    --vermilion-soft: #361A17;
-    --gold: #DDB055;
-    --gold-bright: #EAC26E;
-    --gold-soft: #2D2518;
-    --jade: #5CC49E;
-    --jade-ink: #0C1A15;
-    --jade-soft: #172B24;
-    --header-bg: rgba(14, 13, 12, .94);
-  }
-}
-/* 手动切换主题时以 html.dark / html.light 类名覆盖 */
 ```
+
+亮色 `body` 叠加极细宣纸暖点阵微肌理（纯 CSS `radial-gradient`，零图片请求），暗色 `html.dark` 自动关闭保持温润哑光黑漆。
 
 ---
 
-## 二、9px 几何回纹织带（`.fret-band`）
+## 二、方案 A「玉龙暗印」青龙特级厨师徽章（完整源码见 `templates/site/build.py`）
 
-使用内联 SVG Data URI 平铺，无外链、锐利清晰：
+徽章采用 `viewBox="0 0 240 244"` 的 6 层纯矢量 SVG 构建，4K/Retina 全锐利，**完全不依赖系统字体**：
 
-```css
-.fret-band {
-  height: 9px;
-  width: 100%;
-  background-color: #1A1612;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='9' viewBox='0 0 24 9'%3E%3Cpath d='M0 1h24M0 8h24M2 8V2h10v5H5V4h4v1M14 8V2h8v6' fill='none' stroke='%23D4A24B' stroke-width='1.1'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 24px 9px;
-}
-```
+1. **Layer 1 朱砂火焰背鬃 + 12 点钟柔和云纹猫耳暗廓**：外缘火焰打破呆板正圆，正顶左右对称收出极克制的微尖云纹猫耳轮廓（远看是古风祥云冠，细看是品牌暗记）。
+2. **Layer 2 青玉珐琅盘龙身躯 + 7–8 点朱焰龙尾**：翡翠青玉渐变环绕 + 11 组双层墨金鳞纹 + 三股飘逸火焰龙尾。
+3. **Layer 3 立体扭绳金环 + 暖米金圆盘**：由 34 枚带暗琥珀槽 + 24K 金瓣 + 象牙高光弧的旋转椭圆编织而成。
+4. **Layer 4 手绘矢量碑楷「特」字**：纯 `<path>` 闭合笔画（左 `牜` 右 `寺`），三层叠加（深墨底影 → 象牙白金亮边 → 朱砂亮漆填充），居中微提确保龙头永不遮挡。
+5. **Layer 5 威严龙头 + 双爪**：左上三趾白爪扣环、右下三趾白爪踏稳、正下青龙张口（后掠银白双角 + 浅金鬃毛 + 锐利金眼 + 白牙朱舌 + 颌须）。
+6. **Layer 6 斜向双金属扫光层**：`<clipPath>` 裁剪至徽章轮廓，供动画斜掠。
+
+**可配置微型朱砂方印**：独立置于徽章正下方 `.ms-seal-row`，读取 `site.config.json` 的 `chefSeal` 字段（默认 `AI了喵`），配合副标 `splashSubtitle`（默认 `特级料理 · 开火`）。
 
 ---
 
-## 三、大号「特」字漆金徽章（开场双扇门专用，桌面 `164px` / 手机 `128px`）
+## 三、2.2s 开屏四段精确分镜
 
-```html
-<svg class="door-crest-svg" viewBox="0 0 120 120" aria-hidden="true">
-  <defs>
-    <linearGradient id="dc-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFF2BD"/>
-      <stop offset="48%" stop-color="#EAC26E"/>
-      <stop offset="100%" stop-color="#B98226"/>
-    </linearGradient>
-    <linearGradient id="dc-shine" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="46%" stop-color="rgba(255,248,214,0)"/>
-      <stop offset="50%" stop-color="rgba(255,248,214,0.82)"/>
-      <stop offset="56%" stop-color="rgba(255,248,214,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="dc-clip"><circle cx="60" cy="60" r="54"/></clipPath>
-  </defs>
-  <circle cx="60" cy="60" r="56" fill="#17120F" stroke="url(#dc-gold)" stroke-width="3.6"/>
-  <circle cx="60" cy="60" r="49" fill="#6E1614" stroke="#EAC26E" stroke-width="1.6"/>
-  <circle cx="60" cy="60" r="43" fill="none" stroke="url(#dc-gold)" stroke-width="1.1" stroke-dasharray="4 3.5"/>
-  <path d="M60 4l4 8h-8l4-8ZM60 116l-4-8h8l-4 8ZM4 60l8-4v8l-8-4ZM116 60l-8 4v-8l8 4Z" fill="#EAC26E"/>
-  <g fill="#F4D897">
-    <circle cx="24" cy="24" r="2.2"/><circle cx="96" cy="24" r="2.2"/>
-    <circle cx="24" cy="96" r="2.2"/><circle cx="96" cy="96" r="2.2"/>
-  </g>
-  <circle cx="60" cy="60" r="36" fill="#B42823" stroke="url(#dc-gold)" stroke-width="2.4"/>
-  <circle cx="60" cy="60" r="31.5" fill="none" stroke="#F6DF9F" stroke-width="0.9" opacity=".8"/>
-  <text x="60" y="79" text-anchor="middle" font-size="52" font-weight="700"
-    fill="#FFFDF5" stroke="#EAC26E" stroke-width="1.2" paint-order="stroke fill"
-    font-family="Kaiti SC, STKaiti, KaiTi, BiauKai, PingFang SC, Microsoft YaHei, sans-serif">特</text>
-  <g clip-path="url(#dc-clip)">
-    <rect class="dc-shine-bar" x="-90" y="-10" width="220" height="140" fill="url(#dc-shine)"/>
-  </g>
-</svg>
-```
+| 时间窗 | CSS 状态类 | 视觉编排 |
+| :--- | :--- | :--- |
+| `0.00s–0.45s` | `.is-rise` | 玄黑漆幕满屏覆盖（`scrollbar-gutter: auto` 消除右侧白边），徽章 `scale(0.82 → 1)` 沉稳浮现 |
+| `0.45s–1.05s` | `.is-shine` | 25° 双斜向鎏金扫光划过青玉/扭绳/特字倒角 |
+| `1.05s–1.65s` | `.is-burst` | 双层金色圣光射线反向旋转爆发 + 24 粒金粉微粒放射飘散 + 微型朱砂方印与副标弹现 |
+| `1.65s–2.22s` | `.is-open` | 双扇黑漆描金厨门向两侧干脆拉开露出菜谱正文，写入 `sessionStorage` 会话记忆 |
+
+*光缝遮罩细节*：`.ms-seam` 使用 `mask-image` 在垂直 32%–74% 中央区域透明淡出，确保绝不穿过徽章与朱砂印文字。
 
 ---
 
-## 四、竖排味型菜牌签（`.plaque-tag`）
+## 四、其他标志性组件
 
-```css
-.plaque-tag {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  padding: 6px 4px;
-  border-radius: 3px;
-  background: #B42823;
-  color: #FFFDF8;
-  border: 1px solid #E2B862;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .16em;
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
-}
-.plaque-tag.is-lacquer { background: #171412; color: #F4D897; border-color: #C9963A; }
-.plaque-tag.is-jade { background: #1F5B4A; color: #F4FAF7; border-color: #D9B972; }
-```
-
----
-
-## 五、三段揭盖发光核心关键帧
-
-```css
-@keyframes lidShake {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(-2px, -3px) rotate(-7deg); }
-  50% { transform: translate(1px, -1px) rotate(4deg); }
-  75% { transform: translate(2px, -4px) rotate(7deg); }
-}
-@keyframes lidLiftFly {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  36% { transform: translate(11px, -25px) rotate(-28deg); }
-  70% { transform: translate(9px, -20px) rotate(-23deg); }
-  100% { transform: translate(8px, -18px) rotate(-22deg); }
-}
-@keyframes goldenBurst {
-  0% { opacity: 0; transform: scale(.35) rotate(0deg); }
-  32% { opacity: 1; transform: scale(1.18) rotate(22deg); }
-  100% { opacity: .34; transform: scale(1.06) rotate(46deg); }
-}
-@keyframes slotStamp {
-  0% { opacity: 0; transform: translateY(10px) scale(.94); }
-  65% { opacity: 1; transform: translateY(-2px) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-```
+- **9px 几何回纹织带**（`.fret-band`）：内联 SVG Data URI 平铺。
+- **竖排 2 字味型菜牌签**（`.plaque-tag`）：朱砂 / 黑漆金 / 青玉三色变体。
+- **一体式倒计时胶囊**（`.timer-chip`）：正文「3 分钟」直接转为圆角鎏金可点按钮 `⏱ 3 分钟`，消除重复显示。
+- **五维风味罗盘签**（`.flavor-radar-box`）：`128×116` 纯 SVG 五边形蛛网图（`鲜 / 咸 / 甜 / 辣 / 锅气`）。
+- **料理发光特效**（`.dish-aura-fx`）：菜品主图右上/全屏辐射金光 + 6 粒上浮金粉（1.45s）。
+- **Canvas 高清分享卡**（`#share-card-canvas`）：`750×1120` 宣纸复古海报，含菜品图、味型竖牌、核心秘诀、前 8 项配料、手记框、迷你青龙金徽与可配置朱砂印。

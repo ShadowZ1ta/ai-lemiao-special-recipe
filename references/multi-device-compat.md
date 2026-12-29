@@ -34,6 +34,16 @@
 - **鼠标悬停微动效**：卡片悬停轻抬 `-2px` 并亮起柔和金辉（仅在支持悬停设备上自然生效），不依赖悬停才能点到关键按钮。
 - **减弱动态（Reduced Motion）**：`@media (prefers-reduced-motion: reduce)` 下关闭双扇门、晃盖、射线爆发与切页滑入动画，直出结果。
 
+## 三、v2.0.0 新增真机体验防坑要点
+
+- **Web Audio 严格手势解锁**：页面首次 `pointerdown` / `keydown` 之前绝不创建 `AudioContext`，确保浏览器控制台 0 `AudioContext was not allowed to start` 警告。
+- **Toast 与悬浮计时器 / 点餐托盘防重叠**：`showToast()` 动态检测 `#timer-dock` 与 `#order-tray` 可见顶部位置，自动把 Toast 抬高至控件上方 `14px` 处。
+- **开屏遮罩右侧滚动条白边修复**：开屏激活期间为 `html.is-splash-active` 设置 `overflow: hidden; scrollbar-gutter: auto;`，避免桌面端 `scrollbar-gutter: stable` 留出 15px 空白槽。
+- **手机 `390px` 专注模式头部两行排版**：第 1 行放步骤进度与「退出」，第 2 行均匀铺开 `[大字] [语音控制] [语音播报] [屏幕常亮]`，杜绝单个按钮掉行。
+- **详情页手机操作栏均衡 2 列**：主按钮满行 `grid-column: 1 / -1`，次级两按钮均分 `repeat(2, 1fr)`，避免留出 1/3 空白。
+- **灶台大字阅读模式**：`html.is-big-text` 状态持久化到 `localStorage('recipe-bigtext')`，同步放大详情配料/步骤与专注弹窗字号。
+- **屏幕常亮偏好与友好提示**：记住用户上次 `wakeLock` 选择；遇到不支持的旧版 WebView 时不再静默禁用，而是弹出友好提示建议调整手机息屏时间。
+
 ### 4. 存储与隐私边界
 - 所有状态（`theme` / `sfx` / `voice` / `order` / `basket` / `pantry` / `queue` / `timers` / `logs` / `checks`）仅存本机 `localStorage`，**统一使用 `recipe-` 前缀**避免与同域其他页面冲突。
 - 客人远程点单码 `ORD-<Base64UTF8>` 纯本地编码/解码，零后端上传。
